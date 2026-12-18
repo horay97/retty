@@ -1,0 +1,645 @@
+[[profile]]
+name = "Amber"
+
+[profile.font]
+name = "TERMINESS_SCALED"
+source = "bundled"
+rasterization = "none"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#ff8100"
+background = "#000000"
+saturation = 20
+contrast = 80
+chroma = 20
+
+[profile.screen]
+brightness = 50
+margin = 13
+radius = 16
+curvature = 20
+frame-size = 10
+frame-color = "#cfcfcf"
+frame-shininess = 30
+ambient-light = 30
+opacity = 100
+
+[profile.effects]
+bloom = 60
+burn-in = 30
+static-noise = 10
+jitter = 20
+glow-line = 20
+flicker = 10
+horizontal-sync = 10
+rgb-shift = 0
+
+[[profile]]
+name = "Monochrome Green"
+
+[profile.font]
+name = "DEPARTURE_MONO_SCALED"
+source = "bundled"
+rasterization = "none"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#0ccc68"
+background = "#000000"
+saturation = 0
+contrast = 80
+chroma = 0
+
+[profile.screen]
+brightness = 50
+margin = 13
+radius = 27
+curvature = 30
+frame-size = 10
+frame-color = "#d4d4d4"
+frame-shininess = 10
+ambient-light = 30
+opacity = 100
+
+[profile.effects]
+bloom = 50
+burn-in = 30
+static-noise = 10
+jitter = 20
+glow-line = 20
+flicker = 10
+horizontal-sync = 10
+rgb-shift = 0
+
+[[profile]]
+name = "Green Scanlines"
+
+[profile.font]
+name = "PRO_FONT_SCALED"
+source = "bundled"
+rasterization = "scanlines"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#7cff4f"
+background = "#000000"
+saturation = 50
+contrast = 60
+chroma = 50
+
+[profile.screen]
+brightness = 50
+margin = 21
+radius = 27
+curvature = 30
+frame-size = 10
+frame-color = "#ffffff"
+frame-shininess = 20
+ambient-light = 0
+opacity = 100
+
+[profile.effects]
+bloom = 60
+burn-in = 30
+static-noise = 15
+jitter = 11
+glow-line = 20
+flicker = 10
+horizontal-sync = 15
+rgb-shift = 0
+
+[[profile]]
+name = "Deep Blue"
+
+[profile.font]
+name = "BIGBLUE_TERMINAL_SCALED"
+source = "bundled"
+rasterization = "none"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#7fb4ff"
+background = "#000000"
+saturation = 20
+contrast = 80
+chroma = 100
+
+[profile.screen]
+brightness = 50
+margin = 13
+radius = 16
+curvature = 40
+frame-size = 10
+frame-color = "#ffffff"
+frame-shininess = 90
+ambient-light = 0
+opacity = 100
+
+[profile.effects]
+bloom = 60
+burn-in = 30
+static-noise = 10
+jitter = 20
+glow-line = 20
+flicker = 10
+horizontal-sync = 10
+rgb-shift = 0
+
+[[profile]]
+name = "Commodore 64"
+
+[profile.font]
+name = "COMMODORE_64_SCALED"
+source = "bundled"
+rasterization = "scanlines"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#a9a7ff"
+background = "#3b3b8f"
+saturation = 0
+contrast = 70
+chroma = 0
+
+[profile.screen]
+brightness = 60
+margin = 13
+radius = 16
+curvature = 50
+frame-size = 50
+frame-color = "#999999"
+frame-shininess = 0
+ambient-light = 40
+opacity = 100
+
+[profile.effects]
+bloom = 40
+burn-in = 10
+static-noise = 10
+jitter = 0
+glow-line = 10
+flicker = 10
+horizontal-sync = 0
+rgb-shift = 0
+
+[[profile]]
+name = "Commodore PET"
+
+[profile.font]
+name = "COMMODORE_PET_SCALED"
+source = "bundled"
+rasterization = "scanlines"
+width = 125
+line-spacing = 10
+
+[profile.colors]
+font = "#ffffff"
+background = "#000000"
+saturation = 0
+contrast = 80
+chroma = 0
+
+[profile.screen]
+brightness = 50
+margin = 9
+radius = 39
+curvature = 70
+frame-size = 50
+frame-color = "#000000"
+frame-shininess = 60
+ambient-light = 0
+opacity = 100
+
+[profile.effects]
+bloom = 40
+burn-in = 40
+static-noise = 20
+jitter = 15
+glow-line = 30
+flicker = 20
+horizontal-sync = 20
+rgb-shift = 0
+
+[[profile]]
+name = "Apple ]["
+
+[profile.font]
+name = "APPLE_II_SCALED"
+source = "bundled"
+rasterization = "scanlines"
+width = 125
+line-spacing = 10
+
+[profile.colors]
+font = "#4dff6b"
+background = "#001100"
+saturation = 0
+contrast = 80
+chroma = 0
+
+[profile.screen]
+brightness = 50
+margin = 0
+radius = 39
+curvature = 50
+frame-size = 20
+frame-color = "#ffffff"
+frame-shininess = 80
+ambient-light = 100
+opacity = 100
+
+[profile.effects]
+bloom = 30
+burn-in = 30
+static-noise = 20
+jitter = 20
+glow-line = 30
+flicker = 20
+horizontal-sync = 20
+rgb-shift = 0
+
+[[profile]]
+name = "Atari 400"
+
+[profile.font]
+name = "ATARI_400_SCALED"
+source = "bundled"
+rasterization = "scanlines"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#8ed6ff"
+background = "#0f1f5a"
+saturation = 0
+contrast = 90
+chroma = 0
+
+[profile.screen]
+brightness = 60
+margin = 9
+radius = 27
+curvature = 40
+frame-size = 40
+frame-color = "#cccccc"
+frame-shininess = 30
+ambient-light = 10
+opacity = 100
+
+[profile.effects]
+bloom = 10
+burn-in = 20
+static-noise = 10
+jitter = 0
+glow-line = 10
+flicker = 10
+horizontal-sync = 0
+rgb-shift = 0
+
+[[profile]]
+name = "IBM VGA 8x16"
+
+[profile.font]
+name = "IBM_VGA_8x16"
+source = "bundled"
+rasterization = "scanlines"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#c0c0c0"
+background = "#000000"
+saturation = 0
+contrast = 100
+chroma = 50
+
+[profile.screen]
+brightness = 60
+margin = 9
+radius = 16
+curvature = 30
+frame-size = 10
+frame-color = "#ffffff"
+frame-shininess = 30
+ambient-light = 20
+opacity = 100
+
+[profile.effects]
+bloom = 20
+burn-in = 10
+static-noise = 0
+jitter = 0
+glow-line = 10
+flicker = 10
+horizontal-sync = 0
+rgb-shift = 10
+
+[[profile]]
+name = "IBM 3278 Reborn"
+
+[profile.font]
+name = "IBM_3278"
+source = "bundled"
+rasterization = "modern"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#3cff7a"
+background = "#000000"
+saturation = 0
+contrast = 80
+chroma = 0
+
+[profile.screen]
+brightness = 50
+margin = 5
+radius = 0
+curvature = 0
+frame-size = 0
+frame-color = "#ffffff"
+frame-shininess = 20
+ambient-light = 20
+opacity = 100
+
+[profile.effects]
+bloom = 20
+burn-in = 50
+static-noise = 0
+jitter = 0
+glow-line = 0
+flicker = 0
+horizontal-sync = 0
+rgb-shift = 0
+
+[[profile]]
+name = "Neon Cyan"
+
+[profile.font]
+name = "IOSEVKA"
+source = "bundled"
+rasterization = "modern"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#52f7ff"
+background = "#001018"
+saturation = 60
+contrast = 90
+chroma = 100
+
+[profile.screen]
+brightness = 60
+margin = 5
+radius = 0
+curvature = 0
+frame-size = 0
+frame-color = "#c3c3c3"
+frame-shininess = 20
+ambient-light = 10
+opacity = 80
+
+[profile.effects]
+bloom = 60
+burn-in = 10
+static-noise = 10
+jitter = 10
+glow-line = 20
+flicker = 10
+horizontal-sync = 0
+rgb-shift = 0
+
+[[profile]]
+name = "Ghost Terminal"
+
+[profile.font]
+name = "JETBRAINS_MONO"
+source = "bundled"
+rasterization = "modern"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#a6b3c0"
+background = "#0b1014"
+saturation = 0
+contrast = 50
+chroma = 0
+
+[profile.screen]
+brightness = 60
+margin = 5
+radius = 0
+curvature = 0
+frame-size = 0
+frame-color = "#a7a7a7"
+frame-shininess = 20
+ambient-light = 30
+opacity = 70
+
+[profile.effects]
+bloom = 30
+burn-in = 20
+static-noise = 10
+jitter = 0
+glow-line = 10
+flicker = 0
+horizontal-sync = 0
+rgb-shift = 0
+
+[[profile]]
+name = "Plasma"
+
+[profile.font]
+name = "FIRA_CODE"
+source = "bundled"
+rasterization = "modern"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#ff9bd6"
+background = "#070014"
+saturation = 80
+contrast = 80
+chroma = 100
+
+[profile.screen]
+brightness = 60
+margin = 5
+radius = 0
+curvature = 0
+frame-size = 0
+frame-color = "#d0d0d0"
+frame-shininess = 20
+ambient-light = 10
+opacity = 100
+
+[profile.effects]
+bloom = 70
+burn-in = 10
+static-noise = 10
+jitter = 10
+glow-line = 20
+flicker = 10
+horizontal-sync = 0
+rgb-shift = 10
+
+[[profile]]
+name = "Boring"
+
+[profile.font]
+name = "JETBRAINS_MONO"
+source = "bundled"
+rasterization = "modern"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#ffffff"
+background = "#000000"
+saturation = 0
+contrast = 80
+chroma = 100
+
+[profile.screen]
+brightness = 50
+margin = 0
+radius = 0
+curvature = 0
+frame-size = 0
+frame-color = "#c0c0c0"
+frame-shininess = 0
+ambient-light = 10
+opacity = 100
+
+[profile.effects]
+bloom = 50
+burn-in = 5
+static-noise = 0
+jitter = 0
+glow-line = 10
+flicker = 0
+horizontal-sync = 0
+rgb-shift = 0
+
+[[profile]]
+name = "E-Ink"
+
+[profile.font]
+name = "HACK"
+source = "bundled"
+rasterization = "modern"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#101010"
+background = "#f2f2ec"
+saturation = 0
+contrast = 50
+chroma = 0
+
+[profile.screen]
+brightness = 100
+margin = 5
+radius = 0
+curvature = 0
+frame-size = 0
+frame-color = "#cdcdcd"
+frame-shininess = 20
+ambient-light = 60
+opacity = 100
+
+[profile.effects]
+bloom = 0
+burn-in = 60
+static-noise = 0
+jitter = 0
+glow-line = 0
+flicker = 0
+horizontal-sync = 0
+rgb-shift = 0
+
+[[profile]]
+name = "Futuristic"
+
+[profile.font]
+name = "TERMINESS_SCALED"
+source = "bundled"
+rasterization = "none"
+width = 100
+line-spacing = 10
+
+[profile.colors]
+font = "#729fcf"
+background = "#000000"
+saturation = 50
+contrast = 85
+chroma = 100
+
+[profile.screen]
+brightness = 50
+margin = 5
+radius = 0
+curvature = 0
+frame-size = 0
+frame-color = "#ffffff"
+frame-shininess = 20
+ambient-light = 0
+opacity = 70
+
+[profile.effects]
+bloom = 50
+burn-in = 10
+static-noise = 10
+jitter = 10
+glow-line = 15
+flicker = 20
+horizontal-sync = 0
+rgb-shift = 0
+
+[[profile]]
+name = "Simple"
+
+[profile.font]
+name = "JETBRAINS_MONO"
+source = "bundled"
+rasterization = "modern"
+width = 100
+line-spacing = 0
+
+[profile.colors]
+font = "#ffffff"
+background = "#000000"
+saturation = 0
+contrast = 100
+chroma = 100
+
+[profile.screen]
+brightness = 50
+margin = 0
+radius = 0
+curvature = 0
+frame-size = 0
+frame-color = "#c0c0c0"
+frame-shininess = 0
+ambient-light = 0
+opacity = 100
+
+[profile.effects]
+bloom = 0
+burn-in = 0
+static-noise = 0
+jitter = 0
+glow-line = 0
+flicker = 0
+horizontal-sync = 0
+rgb-shift = 0

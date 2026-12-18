@@ -1,0 +1,55 @@
+mod config;
+mod editing;
+mod fixtures;
+mod font;
+mod graphics;
+mod history;
+mod input;
+mod key_table;
+mod layout;
+mod model;
+mod notifications;
+mod panel;
+mod progress;
+mod protocols;
+mod render;
+mod restore;
+mod screen;
+mod scrollbar;
+mod search;
+mod selection;
+mod session;
+mod snapshot;
+mod status;
+mod support;
+mod vt;
+
+use support::Suite;
+
+fn main() {
+    let args = libtest_mimic::Arguments::from_args();
+    let mut suite = Suite::default();
+    vt::register(&mut suite);
+    graphics::register(&mut suite);
+    screen::register(&mut suite);
+    selection::register(&mut suite);
+    history::register(&mut suite);
+    search::register(&mut suite);
+    input::register(&mut suite);
+    protocols::register(&mut suite);
+    snapshot::register(&mut suite);
+    session::register(&mut suite);
+    font::register(&mut suite);
+    render::register(&mut suite);
+    config::register(&mut suite);
+    layout::register(&mut suite);
+    model::register(&mut suite);
+    status::register(&mut suite);
+    panel::register(&mut suite);
+    scrollbar::register(&mut suite);
+    progress::register(&mut suite);
+    editing::register(&mut suite);
+    notifications::register(&mut suite);
+    restore::register(&mut suite);
+    libtest_mimic::run(&args, suite.into_trials()).exit();
+}

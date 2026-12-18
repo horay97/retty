@@ -1,0 +1,7 @@
+[[windows]]
+geometry = { size = [800.0, 500.0], maximized = false }
+active = 1
+[[windows.tabs]]
+root = { split = { axis = "horizontal", weights = [0.5, 0.5], children = [{ pane = {} }, { pane = {} }] } }
+[[windows.tabs]]
+root = { pane = {} }

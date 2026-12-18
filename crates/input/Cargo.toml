@@ -1,0 +1,14 @@
+[package]
+name = "retty-input"
+description = "Key, mouse and paste encoding for programs running in the terminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+bitflags = "2"
+retty-terminal.workspace = true
+
+[lints]
+workspace = true

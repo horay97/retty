@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.horay97.retty</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>retty</name>
+  <summary>GPU-accelerated terminal emulator with CRT and modern display profiles</summary>
+  <description>
+    <p>
+      retty is a GPU-accelerated terminal emulator for macOS and Linux, written
+      in Rust. Choose a profile for the amber glow of a classic CRT or the crisp
+      text of a modern display, then fine-tune the fonts, scanlines, and screen
+      curvature.
+    </p>
+  </description>
+  <developer id="io.github.horay97">
+    <name>horay97</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <launchable type="desktop-id">retty.desktop</launchable>
+  <url type="homepage">https://github.com/horay97/retty</url>
+  <provides>
+    <binary>retty</binary>
+  </provides>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

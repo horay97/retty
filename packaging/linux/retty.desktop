@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=retty
+GenericName=Terminal emulator
+Comment=Use the command line the old way
+Exec=retty
+Icon=retty
+Categories=System;TerminalEmulator;
+Keywords=shell;prompt;command;commandline;
+StartupNotify=true
+StartupWMClass=retty
+Terminal=false
+Actions=NewWindow;
+
+[Desktop Action NewWindow]
+Name=New Window
+Exec=retty

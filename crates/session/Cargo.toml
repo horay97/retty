@@ -1,0 +1,17 @@
+[package]
+name = "retty-session"
+description = "A terminal session: a child process on a pseudo-terminal driving a terminal on its own I/O thread"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+base64 = "0.22"
+log = "0.4"
+retty-pty.workspace = true
+retty-terminal.workspace = true
+rustix = { version = "1.1", features = ["event", "system"] }
+
+[lints]
+workspace = true

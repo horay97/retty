@@ -1,0 +1,164 @@
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+_entrypoint() {
+    builtin emulate -L zsh -o no_warn_create_global -o no_aliases
+
+    [[ -o interactive ]]                 || builtin return 0
+    (( ! $+_retty_state ))          || builtin return 0
+
+    if ! { builtin autoload -- is-at-least 2>/dev/null && is-at-least 5.1; }; then
+        builtin echo "Zsh ${ZSH_VERSION} is too old for retty shell integration (5.1+ required)" >&2
+        builtin return 1
+    fi
+
+    builtin typeset -gi _retty_state
+
+    typeset -gi _retty_fd
+    {
+        builtin zmodload zsh/system && (( $+builtins[sysopen] )) && {
+            { [[ -w     $TTY ]] && builtin sysopen -o cloexec -wu _retty_fd --     $TTY } ||
+            { [[ -w /dev/tty ]] && builtin sysopen -o cloexec -wu _retty_fd -- /dev/tty }
+        }
+    } 2>/dev/null || (( _retty_fd = 1 ))
+
+    builtin typeset -ag precmd_functions
+    precmd_functions+=(_retty_deferred_init)
+}
+
+_retty_deferred_init() {
+    builtin emulate -L zsh -o no_warn_create_global -o no_aliases
+
+    _retty_precmd() {
+        builtin local -i cmd_status=$?
+        builtin emulate -L zsh -o no_warn_create_global -o no_aliases
+
+        if ! builtin zle; then
+            if (( _retty_state == 1 )); then
+                builtin print -nu $_retty_fd '\e]133;D;'$cmd_status'\a'
+                (( _retty_state = 2 ))
+            elif (( _retty_state == 2 )); then
+                builtin print -nu $_retty_fd '\e]133;D\a'
+            fi
+        fi
+
+        builtin local mark1=$'%{\e]133;A;cl=line\a%}'
+        if [[ -o prompt_percent ]]; then
+            builtin typeset -g precmd_functions
+            if [[ ${precmd_functions[-1]} == _retty_precmd ]]; then
+                builtin local ps1_changed=0
+                if [[ -n ${_retty_saved_ps1+x} ]]; then
+                    if [[ $PS1 == $_retty_marked_ps1 ]]; then
+                        PS1=$_retty_saved_ps1
+                        PS2=$_retty_saved_ps2
+                    elif [[ $PS1 != $_retty_saved_ps1 ]]; then
+                        ps1_changed=1
+                    fi
+                fi
+
+                _retty_saved_ps1=$PS1
+                _retty_saved_ps2=$PS2
+
+                builtin local mark2=$'%{\e]133;P;k=s\a%}'
+                builtin local markB=$'%{\e]133;B\a%}'
+                [[ $PS1 == *[^%]% || $PS1 == % ]] && PS1=$PS1%
+                PS1=${mark1}${PS1}${markB}
+
+                if (( ! ps1_changed )) && [[ $PS1 == *$'\n'* ]]; then
+                    PS1=${PS1//$'\n'/$'\n'${mark2}}
+                fi
+
+                [[ $PS2 == *[^%]% || $PS2 == % ]] && PS2=$PS2%
+                PS2=${mark2}${PS2}${markB}
+
+                _retty_marked_ps1=$PS1
+                (( _retty_state = 2 ))
+            else
+                precmd_functions=(${precmd_functions:#_retty_precmd} _retty_precmd)
+                if ! builtin zle; then
+                    builtin print -rnu $_retty_fd -- $mark1[3,-3]
+                    (( _retty_state = 2 ))
+                fi
+            fi
+        elif ! builtin zle; then
+            builtin print -rnu $_retty_fd -- $mark1[3,-3]
+            (( _retty_state = 2 ))
+        fi
+    }
+
+    _retty_preexec() {
+        builtin emulate -L zsh -o no_warn_create_global -o no_aliases
+
+        if [[ -n ${_retty_saved_ps1+x} && $PS1 == $_retty_marked_ps1 ]]; then
+            PS1=$_retty_saved_ps1
+            PS2=$_retty_saved_ps2
+        fi
+
+        builtin local LC_ALL=C url= c
+        for c in "${(@s::)1}"; do
+            if [[ $c == [a-zA-Z0-9._~/-] ]]; then
+                url+=$c
+            else
+                builtin printf -v c '%%%02X' "'$c"
+                url+=$c
+            fi
+        done
+        builtin print -nu $_retty_fd '\e]133;C;cmdline_url='$url'\a'
+        (( _retty_state = 1 ))
+    }
+
+    _retty_report_pwd() {
+      builtin print -rnu $_retty_fd -- \
+        $'\e]7;kitty-shell-cwd://'"${HOST//[[:cntrl:]]}""${PWD//[[:cntrl:]]}"$'\a'
+    }
+    chpwd_functions=(${chpwd_functions[@]} "_retty_report_pwd")
+    functions[_retty_precmd]+="
+        _retty_report_pwd"
+    _retty_report_pwd
+
+    _retty_zle_line_init() {
+        if [[ $PS1 != *$'%{\e]133;A'* ]]; then
+            builtin print -nu $_retty_fd '\e]133;P;k=i\a\e]133;B\a'
+        fi
+    }
+
+    builtin local func=_retty_zle_line_init widget=zle-line-init orig_widget flag
+    if [[ $widgets[$widget] == user:azhw:* &&
+          $+functions[add-zle-hook-widget] -eq 1 ]]; then
+        add-zle-hook-widget line-init $func
+    else
+        if (( $+widgets[$widget] )); then
+            orig_widget=._retty_orig_$widget
+            builtin zle -A $widget $orig_widget
+            if [[ $widgets[$widget] == user:* ]]; then
+                flag=
+            else
+                flag=w
+            fi
+            functions[$func]+="
+                builtin zle $orig_widget -N$flag -- \"\$@\""
+        fi
+        builtin zle -N $widget $func
+    fi
+
+    builtin typeset -ag preexec_functions
+    preexec_functions+=(_retty_preexec)
+
+    builtin typeset -ag precmd_functions
+    precmd_functions=(${precmd_functions:#_retty_deferred_init} _retty_precmd)
+    _retty_precmd
+
+    builtin unfunction _retty_deferred_init
+}
+
+_entrypoint

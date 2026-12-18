@@ -1,0 +1,53 @@
+[package]
+name = "retty-app"
+description = "The retty application"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "retty_app"
+
+[[bin]]
+name = "retty"
+path = "src/main.rs"
+
+[features]
+bench = []
+
+[dependencies]
+retty-config.workspace = true
+pollster = "0.4"
+retty-font.workspace = true
+retty-input = { path = "../input" }
+retty-model.workspace = true
+jiff = "1.1.0"
+retty-render = { path = "../render" }
+retty-session = { path = "../session" }
+retty-terminal.workspace = true
+wgpu = "31"
+winit = "0.30"
+arboard = "3.7.0"
+egui = { version = "0.38", features = ["default_fonts", "bytemuck"] }
+egui-winit = { version = "0.38", default-features = false, features = ["clipboard", "wayland", "x11"] }
+bytemuck = "1"
+signal-hook = "0.4.6"
+
+[lints]
+workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+muda = { version = "0.22", default-features = false }
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSAttributedString", "NSButton", "NSControl", "NSEvent", "NSFont", "NSGraphics", "NSParagraphStyle", "NSPasteboard", "NSResponder", "NSTrackingArea", "NSWorkspace", "NSView", "NSWindow", "NSColor", "NSMenu", "NSMenuItem", "objc2-core-graphics", "objc2-quartz-core"] }
+objc2-foundation = { version = "0.3", features = ["NSAppleEventDescriptor", "NSAppleEventManager"] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "CALayer", "objc2-core-graphics"] }
+objc2-user-notifications = "0.3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+x11-dl = "2.21"
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }

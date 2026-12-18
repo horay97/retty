@@ -1,0 +1,100 @@
+[package]
+name = "retty-tests"
+version = "0.0.0"
+edition = "2024"
+publish = false
+autotests = false
+autobins = false
+autobenches = false
+
+[workspace]
+members = ["."]
+exclude = ["fuzz"]
+
+[lib]
+test = false
+doctest = false
+
+[dependencies]
+retty-vt = { path = "../crates/vt" }
+retty-terminal = { path = "../crates/term" }
+libc = "0.2"
+retty-app = { path = "../crates/app", features = ["bench"] }
+retty-config = { path = "../crates/config" }
+retty-model = { path = "../crates/model" }
+toml = "1.2.1"
+retty-input = { path = "../crates/input" }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+miniz_oxide = "0.9.1"
+
+[dev-dependencies]
+retty-pty = { path = "../crates/pty" }
+retty-font = { path = "../crates/font" }
+retty-render = { path = "../crates/render" }
+retty-session = { path = "../crates/session" }
+log = { version = "0.4", features = ["std"] }
+rustix = { version = "1.1", features = ["event"] }
+criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
+libtest-mimic = "0.8"
+proptest = { version = "1", default-features = false, features = ["std"] }
+pollster = "0.4"
+wgpu = "31"
+
+[[bin]]
+name = "vt_bridge"
+path = "conformance/vt_bridge.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "appbench"
+path = "tools/appbench.rs"
+test = false
+
+[[bin]]
+name = "bench_tool"
+path = "tools/bench_tool.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "pty_child"
+path = "tools/pty_child.rs"
+test = false
+bench = false
+
+[[bench]]
+name = "engine"
+path = "benches/engine.rs"
+harness = false
+
+[[bench]]
+name = "session"
+path = "benches/session.rs"
+harness = false
+
+[[bench]]
+name = "input"
+path = "benches/input.rs"
+harness = false
+
+[[test]]
+name = "conformance"
+path = "conformance/run.rs"
+harness = false
+test = false
+
+[[test]]
+name = "leaks"
+path = "leaks/main.rs"
+harness = false
+
+[[test]]
+name = "suite"
+path = "suite/main.rs"
+harness = false
+
+[[bench]]
+name = "render"
+path = "benches/render.rs"
+harness = false

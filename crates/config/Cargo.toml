@@ -1,0 +1,16 @@
+[package]
+name = "retty-config"
+description = "Settings and where they are kept, profiles and the built-in ones, the bundled fonts and the color schemes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+retty-terminal.workspace = true
+retty-model.workspace = true
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.1"
+
+[lints]
+workspace = true

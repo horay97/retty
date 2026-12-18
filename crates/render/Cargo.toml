@@ -1,0 +1,19 @@
+[package]
+name = "retty-render"
+description = "Terminal rendering: the frame a renderer draws from, and its GPU passes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+bitflags = "2"
+bytemuck = { version = "1", features = ["derive"] }
+foldhash = "0.2"
+png = "0.18"
+retty-font.workspace = true
+retty-terminal.workspace = true
+wgpu = "31"
+
+[lints]
+workspace = true

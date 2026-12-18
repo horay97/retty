@@ -1,0 +1,124 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check version
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the version from Cargo.toml
+        id: version
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          version="$(cargo pkgid -p retty-app | sed 's/.*[#@]//')"
+          if [ -n "$TAG" ] && [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match the Cargo.toml version $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build-linux:
+    name: Build (Linux ${{ matrix.arch }})
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+            nfpm: nfpm_2.49.0_Linux_x86_64.tar.gz
+            nfpm_sha256: 2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+            nfpm: nfpm_2.49.0_Linux_arm64.tar.gz
+            nfpm_sha256: d4eee71839e92c68cbd3b101640bad32d2856fc551acae0635be9118e48c9d9c
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config dpkg-dev libfontconfig1-dev
+          rustup update stable --no-self-update
+          rustup default stable
+
+      - name: Install nfpm
+        env:
+          NFPM: ${{ matrix.nfpm }}
+          NFPM_SHA256: ${{ matrix.nfpm_sha256 }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/$NFPM" "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/$NFPM"
+          echo "$NFPM_SHA256  $RUNNER_TEMP/$NFPM" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/nfpm"
+          tar -xzf "$RUNNER_TEMP/$NFPM" -C "$RUNNER_TEMP/nfpm" nfpm
+          echo "$RUNNER_TEMP/nfpm" >> "$GITHUB_PATH"
+
+      - name: Build packages
+        run: packaging/linux.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: retty-linux-${{ matrix.arch }}
+          path: target/package/retty-*
+
+  build-macos:
+    name: Build (macOS aarch64)
+    needs: version
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add aarch64-apple-darwin
+
+      - name: Build the app, disk image and binary
+        run: packaging/macos.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: retty-macos
+          path: target/package/retty-*
+
+  release:
+    name: Publish
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: write
+    needs:
+      - version
+      - build-linux
+      - build-macos
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: retty-*
+          path: release
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          prerelease: ${{ contains(needs.version.outputs.version, '-') }}
+          fail_on_unmatched_files: true
+          files: release/*
