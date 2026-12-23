@@ -2477,7 +2477,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "retty-app"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "arboard",
  "block2 0.6.2",
@@ -2510,7 +2510,7 @@ dependencies = [
 
 [[package]]
 name = "retty-config"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "retty-model",
  "retty-terminal",
@@ -2520,7 +2520,7 @@ dependencies = [
 
 [[package]]
 name = "retty-font"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "fontique",
  "harfrust 0.16.2",
@@ -2536,7 +2536,7 @@ dependencies = [
 
 [[package]]
 name = "retty-input"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "bitflags 2.13.2",
  "retty-terminal",
@@ -2544,14 +2544,14 @@ dependencies = [
 
 [[package]]
 name = "retty-model"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "retty-pty"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "libc",
  "log",
@@ -2560,7 +2560,7 @@ dependencies = [
 
 [[package]]
 name = "retty-render"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2573,7 +2573,7 @@ dependencies = [
 
 [[package]]
 name = "retty-session"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "base64",
  "log",
@@ -2584,7 +2584,7 @@ dependencies = [
 
 [[package]]
 name = "retty-terminal"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "bitflags 2.13.2",
  "fancy-regex",
@@ -2599,7 +2599,7 @@ dependencies = [
 
 [[package]]
 name = "retty-vt"
-version = "2.0.5"
+version = "2.0.6"
 
 [[package]]
 name = "roxmltree"
