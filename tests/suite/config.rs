@@ -168,6 +168,15 @@ pub fn register(suite: &mut Suite) {
             assert_eq!(problems.len(), 1);
         });
 
+        suite.test("settings-hide-pointer-while-typing", || {
+            let mut settings = Settings::default();
+            assert!(!settings.terminal.hide_pointer_while_typing);
+            settings.terminal.hide_pointer_while_typing = true;
+            let text = settings.to_toml();
+            assert_eq!(text, "[terminal]\nhide-pointer-while-typing = true\n");
+            assert_eq!(Settings::parse(&text), (settings, Vec::new()));
+        });
+
         suite.test("settings-keep-what-is-valid", || {
             let text = "font-size = 99\nshade = 1\n\n[terminal]\nscrollback-lines = 500\n\
                         cursor-shape = \"triangle\"\n\n[keys]\nprefix = \"ab\"\n";

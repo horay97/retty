@@ -74,6 +74,8 @@ pub struct Terminal {
     pub scrollbar_visibility: ScrollbarVisibility,
     pub cursor_shape: CursorShape,
     pub cursor_blink: bool,
+    /// Hides the mouse pointer from a key press until the mouse is used.
+    pub hide_pointer_while_typing: bool,
     /// Runs this through `/bin/sh -c` instead of the login shell.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
@@ -88,6 +90,7 @@ impl Default for Terminal {
             scrollbar_visibility: ScrollbarVisibility::Automatic,
             cursor_shape: CursorShape::Block,
             cursor_blink: false,
+            hide_pointer_while_typing: false,
             command: None,
             shell_integration: true,
         }

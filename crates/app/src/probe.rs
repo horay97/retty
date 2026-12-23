@@ -19,6 +19,7 @@ pub struct State {
     pub confirming: Option<String>,
     /// The cursor last given to the input method, in window pixels.
     pub ime: Option<[u32; 4]>,
+    pub pointer_hidden: bool,
     /// The frames started so far, each with a [`crate::FrameStage::Started`].
     pub frames: u64,
 }
@@ -127,6 +128,7 @@ impl Terminal {
             focused: self.window.has_focus(),
             confirming: self.confirming().map(|closing| format!("{closing:?}")),
             ime: self.ime_area,
+            pointer_hidden: self.pointer_hidden,
             frames: self.frames,
         }
     }

@@ -149,7 +149,7 @@ Behaviour checks, each run the same way:
 ```sh
 for name in split tabs close close-confirm restore resize split-resize zoom \
             scroll search selection visual paste paste-confirm graphics bell progress \
-            pointer ime wheel deep-press
+            pointer ime wheel deep-press hide-pointer
 do
     target/release/appbench "$name" || break
 done

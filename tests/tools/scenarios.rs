@@ -36,6 +36,7 @@ pub const NAMES: &[&str] = &[
     "paste-confirm",
     "progress",
     "deep-press",
+    "hide-pointer",
 ];
 
 fn action(k: &Keyboard, a: Action) {
@@ -474,6 +475,31 @@ fn deep_press(k: &Keyboard) {
     assert!(k.left_button(false));
     held("abc");
     println!("deep-press.ok");
+}
+
+/// Typing into a pane hides the pointer until the mouse moves, clicks or
+/// scrolls; keys that type nothing leave it shown.
+fn hide_pointer(k: &Keyboard) {
+    let s = k.inspect().unwrap();
+    let (x, y) = center(&s, active(&s));
+    assert!(k.move_pointer(x, y));
+    let hidden = || k.inspect().unwrap().pointer_hidden;
+    assert!(k.press(Key::ArrowLeft, ""));
+    assert!(!hidden(), "a key without text hid the pointer");
+    let uses: [(&str, &dyn Fn() -> bool); 3] = [
+        ("moving", &|| k.move_pointer(x + 1.0, y)),
+        ("clicking", &|| k.left_button(true) && k.left_button(false)),
+        ("scrolling", &|| k.scroll(1.0)),
+    ];
+    for (name, mouse) in uses {
+        assert!(k.press(Key::KeyA, "a"));
+        assert!(hidden(), "typing did not hide the pointer before {name}");
+        assert!(mouse());
+        assert!(!hidden(), "{name} did not show the pointer");
+    }
+    assert!(k.type_text("a"));
+    assert!(hidden(), "an input method's text did not hide the pointer");
+    println!("hide-pointer.ok");
 }
 
 /// The frames each `loaded-latency` phase ran, by name.
@@ -934,6 +960,7 @@ pub fn run(home: &Path, name: &str, args: &[&str]) {
         ("restore", ["save", path]) => session = Some(SessionStore::new(*path)),
         ("lifecycle" | "leaks", []) => settings.tabs.undo_close_seconds = 1,
         ("close-confirm", []) => settings.tabs.confirm_close = true,
+        ("hide-pointer", []) => settings.terminal.hide_pointer_while_typing = true,
         (_, []) => {}
         _ => panic!("invalid arguments for {name}"),
     }
@@ -977,6 +1004,7 @@ pub fn run(home: &Path, name: &str, args: &[&str]) {
             "paste-confirm" => paste_confirm(&k),
             "progress" => progress(&k),
             "deep-press" => deep_press(&k),
+            "hide-pointer" => hide_pointer(&k),
             "restore" if saving => {
                 route(&k, "savedLeft");
                 create(&k, SplitRight);

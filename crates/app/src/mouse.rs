@@ -468,6 +468,7 @@ impl Terminal {
     /// A wheel or trackpad scroll. A swipe within about 25 degrees of
     /// horizontal scrolls only across, any other only up or down.
     pub(crate) fn wheel(&mut self, delta: MouseScrollDelta, now: Instant) {
+        self.show_pointer();
         let (columns, lines) = match delta {
             MouseScrollDelta::LineDelta(x, y) => {
                 let y = if cfg!(target_os = "macos") && y != 0.0 { y.signum() * y.abs().max(1.0) } else { y };

@@ -532,6 +532,7 @@ fn terminal_page(ui: &mut Ui, settings: &mut Settings) {
             &[(CursorShape::Block, "Block"), (CursorShape::Bar, "Bar"), (CursorShape::Underline, "Underline")],
         );
         check(ui, &mut terminal.cursor_blink, "Blink the cursor");
+        check(ui, &mut terminal.hide_pointer_while_typing, "Hide the mouse pointer while typing");
         ui.label("Command");
         let mut custom = terminal.command.is_some();
         ui.horizontal(|ui| {

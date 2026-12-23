@@ -285,6 +285,8 @@ struct Terminal {
     taken: HashSet<KeyCode>,
     /// The pointer in pixels of the texture the grids are drawn into.
     pointer: Option<(f32, f32)>,
+    /// Typing hid the pointer, until the mouse is used.
+    pointer_hidden: bool,
     /// The border being dragged.
     dragging: Option<Border>,
     /// The cursor last given to the input method, in window pixels.
@@ -891,6 +893,7 @@ impl Terminal {
             occluded: false,
             taken: HashSet::new(),
             pointer: None,
+            pointer_hidden: false,
             dragging: None,
             ime_area: None,
             frame_probe,
@@ -2326,6 +2329,9 @@ impl Terminal {
             }
         }
         pane.session.write(&bytes);
+        if key.action != KeyAction::Release && !key.text.is_empty() && !bytes.is_empty() {
+            self.hide_pointer();
+        }
     }
 
     fn write(&mut self, bytes: &[u8]) {
@@ -2338,6 +2344,21 @@ impl Terminal {
         }
         if let Some(pane) = self.panes.get(&self.model.active_pane()) {
             pane.session.write(bytes);
+            self.hide_pointer();
+        }
+    }
+
+    fn hide_pointer(&mut self) {
+        if self.settings.terminal.hide_pointer_while_typing && !self.pointer_hidden {
+            self.pointer_hidden = true;
+            self.window.set_cursor_visible(false);
+        }
+    }
+
+    fn show_pointer(&mut self) {
+        if self.pointer_hidden {
+            self.pointer_hidden = false;
+            self.window.set_cursor_visible(true);
         }
     }
 
@@ -2350,6 +2371,7 @@ impl Terminal {
     }
 
     fn focus(&mut self, focused: bool) {
+        self.show_pointer();
         self.focused = focused;
         if !focused {
             self.cancel_tab_drag();
@@ -2453,6 +2475,7 @@ impl Terminal {
     }
 
     fn pointer_moved(&mut self, x: f64, y: f64) {
+        self.show_pointer();
         let size = self.window.inner_size();
         let drawn = self.layout.drawn();
         let mut uv = ((x / f64::from(size.width.max(1))) as f32, (y / f64::from(size.height.max(1))) as f32);
@@ -2504,6 +2527,7 @@ impl Terminal {
     }
 
     fn click(&mut self, button: MouseButton, state: ElementState) {
+        self.show_pointer();
         let now = Instant::now();
         if button == MouseButton::Left && state == ElementState::Released {
             self.pressure_stage = 0;
