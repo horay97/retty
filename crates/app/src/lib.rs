@@ -2,6 +2,7 @@
 //! program, drawn through the CRT effects of a profile.
 
 mod apply;
+pub mod args;
 mod assets;
 mod bell;
 mod clipboard;
@@ -2674,6 +2675,12 @@ impl ApplicationHandler<Wake> for App {
         let mut windows = self.config.restore.take().map_or_default(|session| session.windows).into_iter();
         let read = |window| store.as_ref().map(|store| restore::Restore::read(window, store, contents));
         let first = windows.next().and_then(read);
+        #[cfg(target_os = "macos")]
+        let mut launched = macos::launched_folders().into_iter();
+        #[cfg(target_os = "macos")]
+        if self.config.workdir.is_none() {
+            self.config.workdir = launched.next();
+        }
         let terminal = Terminal::new(event_loop, &self.proxy, &mut self.config, None, first);
         let first = terminal.window.id();
         self.terminals.push(terminal);
@@ -2691,6 +2698,9 @@ impl ApplicationHandler<Wake> for App {
         {
             self.menu = Some(menu::MenuBar::new(self.proxy.clone(), &self.config.settings.keys));
             macos::install(self.proxy.clone());
+            for folder in launched {
+                self.open(event_loop, Some(folder), None);
+            }
         }
         self.checkpoint_at = self.saver.as_ref().map(|_| Instant::now() + CHECKPOINT);
     }
@@ -3028,6 +3038,8 @@ pub fn run(config: Config) {
     wake_on_resume(event_loop.create_proxy());
     #[cfg(target_os = "macos")]
     macos::disable_window_extras();
+    #[cfg(target_os = "macos")]
+    macos::accept_folders();
     let mut app = App {
         proxy: event_loop.create_proxy(),
         config,

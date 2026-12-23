@@ -1,3 +1,4 @@
+mod args;
 mod config;
 mod editing;
 mod fixtures;
@@ -29,6 +30,7 @@ use support::Suite;
 fn main() {
     let args = libtest_mimic::Arguments::from_args();
     let mut suite = Suite::default();
+    args::register(&mut suite);
     vt::register(&mut suite);
     graphics::register(&mut suite);
     screen::register(&mut suite);

@@ -1,14 +1,14 @@
 #![expect(unsafe_code, reason = "AppKit's delegate and services are Objective-C classes")]
 //! What macOS asks of the app beyond its windows: quitting from the Dock or
 //! at logout, a Dock click with every window minimized, the Dock menu, the service that
-//! opens a window in a folder, waking from sleep, and the title bar and
-//! blur of a window.
+//! opens a window in a folder, folders opened with the app, waking from sleep, and the
+//! title bar and blur of a window.
 
 mod tabs;
 
 pub(crate) use tabs::TabBar;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 use block2::RcBlock;
@@ -22,14 +22,17 @@ use objc2_app_kit::{
     NSWorkspaceDidWakeNotification,
 };
 use objc2_foundation::{
-    NSAppleEventDescriptor, NSAppleEventManager, NSAttributedString, NSDictionary, NSNotificationCenter, NSNumber,
-    NSPoint, NSRect, NSString, NSURL, NSUserDefaults,
+    NSAppleEventDescriptor, NSAppleEventManager, NSArray, NSAttributedString, NSDictionary, NSNotificationCenter,
+    NSNumber, NSPoint, NSRect, NSString, NSURL, NSUserDefaults,
 };
 use winit::event_loop::EventLoopProxy;
 
 use crate::Wake;
 
 static PROXY: OnceLock<Mutex<EventLoopProxy<Wake>>> = OnceLock::new();
+
+/// Folders the app was opened with before its first window.
+static LAUNCHED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
 fn send(wake: Wake) {
     if let Some(Ok(proxy)) = PROXY.get().map(Mutex::lock) {
@@ -41,6 +44,7 @@ type Terminate = extern "C-unwind" fn(&AnyObject, Sel, &AnyObject) -> usize;
 type Reopen = extern "C-unwind" fn(&AnyObject, Sel, &AnyObject, Bool) -> Bool;
 type DockMenu = extern "C-unwind" fn(&AnyObject, Sel, &AnyObject) -> *mut NSMenu;
 type Action = extern "C-unwind" fn(&AnyObject, Sel, &AnyObject);
+type OpenUrls = extern "C-unwind" fn(&AnyObject, Sel, &AnyObject, &NSArray<NSURL>);
 
 const TERMINATE_CANCEL: usize = 0;
 const TERMINATE_NOW: usize = 1;
@@ -92,6 +96,22 @@ extern "C-unwind" fn new_window(_this: &AnyObject, _cmd: Sel, _sender: &AnyObjec
     send(Wake::NewWindow(None));
 }
 
+fn folder(path: &Path) -> PathBuf {
+    if path.is_dir() { path } else { path.parent().unwrap_or(path) }.to_owned()
+}
+
+extern "C-unwind" fn open_urls(_this: &AnyObject, _cmd: Sel, _sender: &AnyObject, urls: &NSArray<NSURL>) {
+    for url in urls {
+        let Some(path) = url.path() else { continue };
+        let folder = folder(Path::new(&path.to_string()));
+        if PROXY.get().is_some() {
+            send(Wake::NewWindow(Some(folder)));
+        } else if let Ok(mut launched) = LAUNCHED.lock() {
+            launched.push(folder);
+        }
+    }
+}
+
 define_class!(
     #[unsafe(super(NSObject))]
     struct Services;
@@ -105,9 +125,7 @@ define_class!(
                 .stringForType(unsafe { NSPasteboardTypeFileURL })
                 .and_then(|text| NSURL::URLWithString(&text));
             let Some(path) = url.as_ref().and_then(|url| url.path()) else { return };
-            let path = PathBuf::from(path.to_string());
-            let folder = if path.is_dir() { path } else { path.parent().map(PathBuf::from).unwrap_or(path) };
-            send(Wake::NewWindow(Some(folder)));
+            send(Wake::NewWindow(Some(folder(Path::new(&path.to_string())))));
         }
     }
 );
@@ -132,6 +150,24 @@ pub(crate) fn disable_window_extras() {
     let off: Retained<AnyObject> = NSNumber::new_bool(false).into();
     let defaults = NSDictionary::from_retained_objects(&[&*key], &[off]);
     unsafe { NSUserDefaults::standardUserDefaults().registerDefaults(&defaults) };
+}
+
+/// Takes the folders `AppKit` asked the app to open while it launched, which
+/// arrive before its first window; call [`accept_folders`] first.
+pub(crate) fn launched_folders() -> Vec<PathBuf> {
+    LAUNCHED.lock().map_or_else(|_| Vec::new(), |mut launched| std::mem::take(&mut *launched))
+}
+
+/// Lets `AppKit` hand the app folders, from `open`, the Dock or Finder's
+/// Open With; call before the event loop runs, as the folders a launch opens
+/// come before it finishes launching.
+pub(crate) fn accept_folders() {
+    if let Some(class) = AnyClass::get(c"WinitApplicationDelegate") {
+        unsafe {
+            let open = std::mem::transmute::<OpenUrls, Imp>(open_urls);
+            add(class, sel!(application:openURLs:), open, c"v@:@@");
+        }
+    }
 }
 
 /// Answers `AppKit` for the app; call once the event loop runs.

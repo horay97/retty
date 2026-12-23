@@ -1,60 +1,8 @@
-use std::ffi::OsString;
-use std::path::PathBuf;
 use std::process::exit;
 
+use retty_app::args::{Parsed, USAGE, parse};
 use retty_app::{Config, run};
 use retty_config::{Error, Profile, SessionStore, Settings, Store};
-
-const USAGE: &str = "\
-usage: retty [options] [-e command [args...]]
-
-  --profile NAME       start with this profile instead of the saved appearance
-  --workdir DIR        start the shell in DIR
-  --default-settings   ignore the saved settings, without changing them
-  --verbose            report where the settings come from
-  -v, --version        print the version
-  -h, --help           print this help
-  -e command [args]    run command instead of the shell; the arguments after
-                       it are its own";
-
-#[derive(Default)]
-struct Args {
-    profile: Option<String>,
-    workdir: Option<PathBuf>,
-    default_settings: bool,
-    verbose: bool,
-    command: Option<Vec<OsString>>,
-}
-
-fn parse(mut args: impl Iterator<Item = OsString>) -> Args {
-    let mut parsed = Args::default();
-    while let Some(arg) = args.next() {
-        let mut value = |option: &str| args.next().unwrap_or_else(|| fail(&format!("{option} needs a value")));
-        match arg.to_str() {
-            Some("--profile") => parsed.profile = Some(value("--profile").to_string_lossy().into_owned()),
-            Some("--workdir") => parsed.workdir = Some(value("--workdir").into()),
-            Some("--default-settings") => parsed.default_settings = true,
-            Some("--verbose") => parsed.verbose = true,
-            Some("-v" | "--version") => {
-                println!("retty {}", env!("RETTY_VERSION"));
-                exit(0);
-            }
-            Some("-h" | "--help") => {
-                println!("{USAGE}");
-                exit(0);
-            }
-            Some("-e") => {
-                let command: Vec<OsString> = args.by_ref().collect();
-                if command.is_empty() {
-                    fail("-e needs a command");
-                }
-                parsed.command = Some(command);
-            }
-            _ => fail(&format!("unknown option {}", arg.to_string_lossy())),
-        }
-    }
-    parsed
-}
 
 fn fail(message: &str) -> ! {
     eprintln!("retty: {message}\n\n{USAGE}");
@@ -77,7 +25,18 @@ fn main() {
     {
         let _ = std::env::set_current_dir(home);
     }
-    let args = parse(std::env::args_os().skip(1));
+    let args = match parse(std::env::args_os().skip(1)) {
+        Ok(Parsed::Start(args)) => args,
+        Ok(Parsed::Help) => {
+            println!("{USAGE}");
+            exit(0);
+        }
+        Ok(Parsed::Version) => {
+            println!("retty {}", env!("RETTY_VERSION"));
+            exit(0);
+        }
+        Err(message) => fail(&message),
+    };
     let user = Store::user();
     let store = user.clone().filter(|_| !args.default_settings);
     let (settings, problems) = store.as_ref().map_or_else(|| (Settings::default(), Vec::new()), Store::load);
