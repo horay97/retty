@@ -123,9 +123,6 @@ pub(crate) enum Wake {
     Menu(Action),
     #[cfg(target_os = "macos")]
     TabBar(WindowId, TabEvent),
-    /// A window left full screen.
-    #[cfg(target_os = "macos")]
-    ExitedFullScreen,
     /// Opens a window, in this directory when given.
     NewWindow(Option<PathBuf>),
     /// Quits, asking first in this window, else the active one, when
@@ -684,6 +681,13 @@ fn effects(profile: &Profile, performance: &Performance) -> Effects {
     }
 }
 
+fn is_fullscreen(window: &Window) -> bool {
+    #[cfg(target_os = "macos")]
+    return macos::is_fullscreen(window);
+    #[cfg(not(target_os = "macos"))]
+    window.fullscreen().is_some()
+}
+
 /// Where the bar is drawn in a window of `tabs` tabs.
 fn bar_side(settings: &Settings, tabs: usize) -> Option<BarSide> {
     match settings.status_bar.position {
@@ -977,7 +981,7 @@ impl Terminal {
     /// Makes the window translucent as the profile's opacity asks, and on
     /// macOS runs its title bar on from the screen.
     fn style_window(&mut self) {
-        self.fullscreen = self.window.fullscreen().is_some();
+        self.fullscreen = is_fullscreen(&self.window);
         let translucent = self.effects.window_opacity < 1.0;
         self.gpu.set_translucent(translucent);
         self.window.set_transparent(translucent);
@@ -1636,7 +1640,7 @@ impl Terminal {
 
     fn resize(&mut self) {
         self.cancel_tab_drag();
-        if self.window.fullscreen().is_some() != self.fullscreen {
+        if is_fullscreen(&self.window) != self.fullscreen {
             self.style_window();
         }
         let size = self.window.inner_size();
@@ -2826,14 +2830,6 @@ impl ApplicationHandler<Wake> for App {
                     terminal.compose_bar();
                     terminal.resize();
                     terminal.update();
-                }
-            }
-            #[cfg(target_os = "macos")]
-            Wake::ExitedFullScreen => {
-                for terminal in &mut self.terminals {
-                    if terminal.window.fullscreen().is_some() != terminal.fullscreen {
-                        terminal.resize();
-                    }
                 }
             }
             Wake::Settings => {

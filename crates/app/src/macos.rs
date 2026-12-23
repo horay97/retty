@@ -18,12 +18,11 @@ use objc2::{AnyThread, MainThreadMarker, MainThreadOnly, define_class, msg_send,
 use objc2_app_kit::{
     NSApplication, NSAutoresizingMaskOptions, NSColor, NSFont, NSFontAttributeName, NSMenu, NSMenuItem, NSPasteboard,
     NSPasteboardTypeFileURL, NSResponder, NSUpdateDynamicServices, NSView, NSWindow, NSWindowButton,
-    NSWindowDidExitFullScreenNotification, NSWindowOrderingMode, NSWindowTitleVisibility, NSWorkspace,
-    NSWorkspaceDidWakeNotification,
+    NSWindowOrderingMode, NSWindowStyleMask, NSWindowTitleVisibility, NSWorkspace, NSWorkspaceDidWakeNotification,
 };
 use objc2_foundation::{
-    NSAppleEventDescriptor, NSAppleEventManager, NSArray, NSAttributedString, NSDictionary, NSNotificationCenter,
-    NSNumber, NSPoint, NSRect, NSString, NSURL, NSUserDefaults,
+    NSAppleEventDescriptor, NSAppleEventManager, NSArray, NSAttributedString, NSDictionary, NSNumber, NSPoint, NSRect,
+    NSString, NSURL, NSUserDefaults,
 };
 use winit::event_loop::EventLoopProxy;
 
@@ -197,17 +196,6 @@ pub(crate) fn install(proxy: EventLoopProxy<Wake>) {
         center.addObserverForName_object_queue_usingBlock(Some(NSWorkspaceDidWakeNotification), None, None, &woke)
     };
     std::mem::forget(observer);
-    // winit leaves a window fullscreen until after its last resize on the way out.
-    let exited = RcBlock::new(|_| send(Wake::ExitedFullScreen));
-    let observer = unsafe {
-        NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(
-            Some(NSWindowDidExitFullScreenNotification),
-            None,
-            None,
-            &exited,
-        )
-    };
-    std::mem::forget(observer);
 }
 
 #[link(name = "CoreGraphics", kind = "framework")]
@@ -246,22 +234,32 @@ pub(crate) fn style_window(
         return None;
     }
     let titlebar = find_view(&container, c"NSTitlebarView")?;
-    Some(TabBar::new(window.id(), ns_window, &titlebar, light, window.fullscreen().is_some().then_some(&*solid)))
+    Some(TabBar::new(window.id(), ns_window, &titlebar, light, is_fullscreen(window).then_some(&*solid)))
 }
 
 /// Toggles full screen once winit's event handler returns: from inside it,
 /// winit holds back the resizes until the window has grown, and tabs added
 /// then stay off the screen.
 pub(crate) fn toggle_fullscreen(window: &winit::window::Window) {
-    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-    let Ok(handle) = window.window_handle() else { return };
-    let RawWindowHandle::AppKit(handle) = handle.as_raw() else { return };
-    let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
-    let Some(ns_window) = view.window() else { return };
+    let Some(ns_window) = native_window(window) else { return };
     let none = None::<&AnyObject>;
     let _: () = unsafe {
         msg_send![&ns_window, performSelector: sel!(toggleFullScreen:), withObject: none, afterDelay: 0.0_f64]
     };
+}
+
+/// Whether the window is in full screen or entering it. winit also counts a
+/// window that is still leaving.
+pub(crate) fn is_fullscreen(window: &winit::window::Window) -> bool {
+    native_window(window).is_some_and(|window| window.styleMask().contains(NSWindowStyleMask::FullScreen))
+}
+
+fn native_window(window: &winit::window::Window) -> Option<Retained<NSWindow>> {
+    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    let handle = window.window_handle().ok()?;
+    let RawWindowHandle::AppKit(handle) = handle.as_raw() else { return None };
+    let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
+    view.window()
 }
 
 /// Whether a force click looks up words, as the trackpad's settings ask.
