@@ -986,6 +986,7 @@ impl Terminal {
             let luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
             let light = (luminance + 0.05) / 0.05 > 1.05 / (luminance + 0.05);
             self.window.set_theme(Some(if light { winit::window::Theme::Light } else { winit::window::Theme::Dark }));
+            self.bar.titlebar = None;
             self.bar.titlebar =
                 macos::style_window(&self.window, color, translucent, light, self.settings.status_bar.classic_tabs);
             self.bar.buttons.clear();
