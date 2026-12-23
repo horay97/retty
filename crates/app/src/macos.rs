@@ -249,6 +249,21 @@ pub(crate) fn style_window(
     Some(TabBar::new(window.id(), ns_window, &titlebar, light, window.fullscreen().is_some().then_some(&*solid)))
 }
 
+/// Toggles full screen once winit's event handler returns: from inside it,
+/// winit holds back the resizes until the window has grown, and tabs added
+/// then stay off the screen.
+pub(crate) fn toggle_fullscreen(window: &winit::window::Window) {
+    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    let Ok(handle) = window.window_handle() else { return };
+    let RawWindowHandle::AppKit(handle) = handle.as_raw() else { return };
+    let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
+    let Some(ns_window) = view.window() else { return };
+    let none = None::<&AnyObject>;
+    let _: () = unsafe {
+        msg_send![&ns_window, performSelector: sel!(toggleFullScreen:), withObject: none, afterDelay: 0.0_f64]
+    };
+}
+
 /// Whether a force click looks up words, as the trackpad's settings ask.
 pub(crate) fn force_click_looks_up() -> bool {
     NSUserDefaults::standardUserDefaults().boolForKey(&NSString::from_str("com.apple.trackpad.forceClick"))

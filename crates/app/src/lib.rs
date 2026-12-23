@@ -52,7 +52,9 @@ use winit::event::{ElementState, Ime, MouseButton, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key as LogicalKey, KeyCode, ModifiersKeyState, ModifiersState, NamedKey, PhysicalKey};
 use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
-use winit::window::{CursorIcon, Fullscreen, Window, WindowId};
+#[cfg(not(target_os = "macos"))]
+use winit::window::Fullscreen;
+use winit::window::{CursorIcon, Window, WindowId};
 
 use crate::clipboard::SystemClipboard;
 use crate::layout::{BarSide, Layout, Placement};
@@ -1364,8 +1366,13 @@ impl Terminal {
                 Vec::new()
             }
             Action::Fullscreen => {
-                let fullscreen = self.window.fullscreen().is_none().then_some(Fullscreen::Borderless(None));
-                self.window.set_fullscreen(fullscreen);
+                #[cfg(target_os = "macos")]
+                macos::toggle_fullscreen(&self.window);
+                #[cfg(not(target_os = "macos"))]
+                {
+                    let fullscreen = self.window.fullscreen().is_none().then_some(Fullscreen::Borderless(None));
+                    self.window.set_fullscreen(fullscreen);
+                }
                 Vec::new()
             }
             Action::SendPrefix => {
