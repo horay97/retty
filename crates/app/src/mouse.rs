@@ -472,6 +472,9 @@ impl Terminal {
         let (columns, lines) = match delta {
             MouseScrollDelta::LineDelta(x, y) => {
                 let y = if cfg!(target_os = "macos") && y != 0.0 { y.signum() * y.abs().max(1.0) } else { y };
+                if f64::from(y) * self.wheel_rest < 0.0 {
+                    self.wheel_rest = 0.0;
+                }
                 (f64::from(x) * 3.0, f64::from(y) * 3.0)
             }
             MouseScrollDelta::PixelDelta(position) => {

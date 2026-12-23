@@ -372,7 +372,8 @@ fn ime(k: &Keyboard) {
 
 /// A wheel or swipe across reaches a program that takes the mouse as
 /// buttons 6 and 7, and does nothing otherwise. A slow notch, which macOS
-/// reports as a tenth of a line, still scrolls a full notch.
+/// reports as a tenth of a line, still scrolls a full notch, also right
+/// after a fast one the other way.
 fn wheel(k: &Keyboard) {
     let s = k.inspect().unwrap();
     let (x, y) = center(&s, active(&s));
@@ -387,10 +388,11 @@ fn wheel(k: &Keyboard) {
     let across = 3.4 * f64::from(cell.0) * scale.0;
     assert!(k.tilt(1.0) && k.tilt(-1.0));
     assert!(k.scroll(0.1) && k.scroll(-0.1));
+    assert!(k.scroll(1.3) && k.scroll(-0.1));
     assert!(k.swipe(across, across * 20f64.to_radians().tan()));
     assert!(k.swipe(f64::from(cell.0) * scale.0, 2.4 * f64::from(cell.1) * scale.1));
     send(k, "");
-    wait(k, "wheel-66-66-66-67-67-67-64-64-64-65-65-65-66-66-66-64-64");
+    wait(k, "wheel-66-66-66-67-67-67-64-64-64-65-65-65-64-64-64-65-65-65-66-66-66-64-64");
     println!("wheel.ok");
 }
 
