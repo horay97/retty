@@ -41,7 +41,7 @@ workspace = true
 block2 = "0.6"
 muda = { version = "0.22", default-features = false }
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSAttributedString", "NSButton", "NSControl", "NSEvent", "NSFont", "NSGraphics", "NSParagraphStyle", "NSPasteboard", "NSResponder", "NSTrackingArea", "NSWorkspace", "NSView", "NSWindow", "NSColor", "NSMenu", "NSMenuItem", "objc2-core-graphics", "objc2-quartz-core"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSAttributedString", "NSButton", "NSControl", "NSEvent", "NSFont", "NSGraphics", "NSParagraphStyle", "NSPasteboard", "NSLayoutConstraint", "NSResponder", "NSTitlebarAccessoryViewController", "NSTrackingArea", "NSWorkspace", "NSView", "NSViewController", "NSWindow", "NSColor", "NSMenu", "NSMenuItem", "objc2-core-graphics", "objc2-quartz-core"] }
 objc2-foundation = { version = "0.3", features = ["NSAppleEventDescriptor", "NSAppleEventManager"] }
 objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "CALayer", "objc2-core-graphics"] }
 objc2-user-notifications = "0.3"

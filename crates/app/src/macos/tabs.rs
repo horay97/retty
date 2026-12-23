@@ -4,8 +4,9 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObject};
 use objc2::{AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSAutoresizingMaskOptions, NSButton, NSColor, NSControl, NSEvent, NSLineBreakMode, NSResponder, NSTrackingArea,
-    NSTrackingAreaOptions, NSView, NSWindow, NSWindowButton, NSWindowOrderingMode, NSWindowTitleVisibility,
+    NSAutoresizingMaskOptions, NSButton, NSColor, NSControl, NSEvent, NSLayoutAttribute, NSLineBreakMode, NSResponder,
+    NSTitlebarAccessoryViewController, NSTrackingArea, NSTrackingAreaOptions, NSView, NSWindow, NSWindowButton,
+    NSWindowOrderingMode, NSWindowTitleVisibility,
 };
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 use winit::window::WindowId;
@@ -129,7 +130,9 @@ impl TabStrip {
     }
 }
 
-/// The tabs share one window and its title bar, including in full screen.
+/// The tabs share one window and its title bar. In full screen, where the
+/// title bar hides until the pointer reaches the top of the screen, they move
+/// to an accessory below it that stays.
 /// A tab alone leaves the title bar to the window's title.
 /// Its views are kept and reused: the system keeps a little for every button
 /// ever put in a window, even after the button is freed.
@@ -140,30 +143,56 @@ pub(crate) struct TabBar {
     ink: Retained<NSColor>,
     marker: Retained<NSView>,
     backgrounds: RefCell<Vec<Retained<NSView>>>,
+    accessory: Option<Retained<NSTitlebarAccessoryViewController>>,
 }
 
 impl TabBar {
-    pub(super) fn new(window: WindowId, native: Retained<NSWindow>, titlebar: &NSView, light: bool) -> Self {
-        // Leave a draggable gap after the traffic lights.
-        let left = native.standardWindowButton(NSWindowButton::ZoomButton).map_or(78.0, |zoom| {
-            let rect = titlebar.convertRect_fromView(zoom.bounds(), Some(&zoom));
-            rect.origin.x + rect.size.width
-        }) + 32.0;
+    pub(super) fn new(
+        window: WindowId,
+        native: Retained<NSWindow>,
+        titlebar: &NSView,
+        light: bool,
+        fullscreen: Option<&NSColor>,
+    ) -> Self {
+        let main = titlebar.mtm();
         let size = titlebar.bounds().size;
+        let accessory = fullscreen.map(|color| {
+            let view = NSView::initWithFrame(NSView::alloc(main), NSRect::new(NSPoint::ZERO, size));
+            view.setWantsLayer(true);
+            if let Some(layer) = view.layer() {
+                layer.setBackgroundColor(Some(&color.CGColor()));
+            }
+            let accessory = NSTitlebarAccessoryViewController::new(main);
+            accessory.setView(&view);
+            accessory.setLayoutAttribute(NSLayoutAttribute::Bottom);
+            accessory.setFullScreenMinHeight(size.height);
+            accessory.setHidden(true);
+            native.addTitlebarAccessoryViewController(&accessory);
+            accessory
+        });
+        let shown = accessory.as_ref().map(|accessory| accessory.view());
+        // Leave a draggable gap after the traffic lights.
+        let left = match shown {
+            Some(_) => 12.0,
+            None => native.standardWindowButton(NSWindowButton::ZoomButton).map_or(78.0, |zoom| {
+                let rect = titlebar.convertRect_fromView(zoom.bounds(), Some(&zoom));
+                rect.origin.x + rect.size.width
+            }) + 32.0,
+        };
         let frame = NSRect::new(NSPoint::new(left, 0.0), NSSize::new((size.width - left - 12.0).max(0.0), size.height));
-        let view = TabStrip::new(titlebar.mtm(), frame);
+        let view = TabStrip::new(main, frame);
         view.setHidden(true);
         view.setAutoresizingMask(
             NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
         );
-        titlebar.addSubview(&view);
+        shown.as_deref().unwrap_or(titlebar).addSubview(&view);
         let ink = if light { NSColor::blackColor() } else { NSColor::whiteColor() };
-        let marker = NSView::initWithFrame(NSView::alloc(titlebar.mtm()), NSRect::default());
+        let marker = NSView::initWithFrame(NSView::alloc(main), NSRect::default());
         marker.setWantsLayer(true);
         if let Some(layer) = marker.layer() {
             layer.setBackgroundColor(Some(&ink.CGColor()));
         }
-        Self { view, native, window, ink, marker, backgrounds: RefCell::default() }
+        Self { view, native, window, ink, marker, backgrounds: RefCell::default(), accessory }
     }
 
     pub(crate) fn width(&self) -> usize {
@@ -184,6 +213,9 @@ impl TabBar {
         self.marker.removeFromSuperview();
         let alone = buttons.is_empty();
         self.view.setHidden(alone);
+        if let Some(accessory) = &self.accessory {
+            accessory.setHidden(alone);
+        }
         let title = if alone { NSWindowTitleVisibility::Visible } else { NSWindowTitleVisibility::Hidden };
         self.native.setTitleVisibility(title);
         let main = self.view.mtm();
@@ -258,5 +290,8 @@ impl TabBar {
 impl Drop for TabBar {
     fn drop(&mut self) {
         self.view.removeFromSuperview();
+        if let Some(accessory) = &self.accessory {
+            accessory.removeFromParentViewController();
+        }
     }
 }

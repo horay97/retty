@@ -120,6 +120,9 @@ pub(crate) enum Wake {
     Menu(Action),
     #[cfg(target_os = "macos")]
     TabBar(WindowId, TabEvent),
+    /// A window left full screen.
+    #[cfg(target_os = "macos")]
+    ExitedFullScreen,
     /// Opens a window, in this directory when given.
     NewWindow(Option<PathBuf>),
     /// Quits, asking first in this window, else the active one, when
@@ -2781,6 +2784,14 @@ impl ApplicationHandler<Wake> for App {
                     terminal.compose_bar();
                     terminal.resize();
                     terminal.update();
+                }
+            }
+            #[cfg(target_os = "macos")]
+            Wake::ExitedFullScreen => {
+                for terminal in &mut self.terminals {
+                    if terminal.window.fullscreen().is_some() != terminal.fullscreen {
+                        terminal.resize();
+                    }
                 }
             }
             Wake::Settings => {

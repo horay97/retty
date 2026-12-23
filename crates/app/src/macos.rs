@@ -18,11 +18,12 @@ use objc2::{AnyThread, MainThreadMarker, MainThreadOnly, define_class, msg_send,
 use objc2_app_kit::{
     NSApplication, NSAutoresizingMaskOptions, NSColor, NSFont, NSFontAttributeName, NSMenu, NSMenuItem, NSPasteboard,
     NSPasteboardTypeFileURL, NSResponder, NSUpdateDynamicServices, NSView, NSWindow, NSWindowButton,
-    NSWindowOrderingMode, NSWindowTitleVisibility, NSWorkspace, NSWorkspaceDidWakeNotification,
+    NSWindowDidExitFullScreenNotification, NSWindowOrderingMode, NSWindowTitleVisibility, NSWorkspace,
+    NSWorkspaceDidWakeNotification,
 };
 use objc2_foundation::{
-    NSAppleEventDescriptor, NSAppleEventManager, NSAttributedString, NSDictionary, NSNumber, NSPoint, NSRect, NSString,
-    NSURL, NSUserDefaults,
+    NSAppleEventDescriptor, NSAppleEventManager, NSAttributedString, NSDictionary, NSNotificationCenter, NSNumber,
+    NSPoint, NSRect, NSString, NSURL, NSUserDefaults,
 };
 use winit::event_loop::EventLoopProxy;
 
@@ -160,6 +161,17 @@ pub(crate) fn install(proxy: EventLoopProxy<Wake>) {
         center.addObserverForName_object_queue_usingBlock(Some(NSWorkspaceDidWakeNotification), None, None, &woke)
     };
     std::mem::forget(observer);
+    // winit leaves a window fullscreen until after its last resize on the way out.
+    let exited = RcBlock::new(|_| send(Wake::ExitedFullScreen));
+    let observer = unsafe {
+        NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(
+            Some(NSWindowDidExitFullScreenNotification),
+            None,
+            None,
+            &exited,
+        )
+    };
+    std::mem::forget(observer);
 }
 
 #[link(name = "CoreGraphics", kind = "framework")]
@@ -198,7 +210,7 @@ pub(crate) fn style_window(
         return None;
     }
     let titlebar = find_view(&container, c"NSTitlebarView")?;
-    Some(TabBar::new(window.id(), ns_window, &titlebar, light))
+    Some(TabBar::new(window.id(), ns_window, &titlebar, light, window.fullscreen().is_some().then_some(&*solid)))
 }
 
 /// Whether a force click looks up words, as the trackpad's settings ask.
