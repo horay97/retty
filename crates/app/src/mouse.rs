@@ -469,7 +469,10 @@ impl Terminal {
     /// horizontal scrolls only across, any other only up or down.
     pub(crate) fn wheel(&mut self, delta: MouseScrollDelta, now: Instant) {
         let (columns, lines) = match delta {
-            MouseScrollDelta::LineDelta(x, y) => (f64::from(x) * 3.0, f64::from(y) * 3.0),
+            MouseScrollDelta::LineDelta(x, y) => {
+                let y = if cfg!(target_os = "macos") && y != 0.0 { y.signum() * y.abs().max(1.0) } else { y };
+                (f64::from(x) * 3.0, f64::from(y) * 3.0)
+            }
             MouseScrollDelta::PixelDelta(position) => {
                 let (size, drawn, cell) = (self.window.inner_size(), self.layout.drawn(), self.cell());
                 let cells = |pixels: f64, window: u32, drawn: u32, cell: u32| {
